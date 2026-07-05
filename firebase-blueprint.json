@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Smart city command user profile, including citizens, staff, and admin commissioners.",
+      "type": "object",
+      "properties": {
+        "_id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["citizen", "department_staff", "admin"] },
+        "department": { "type": "string" },
+        "profile_image_url": { "type": "string" },
+        "home_ward": { "type": "string" },
+        "notification_preferences": { "type": "object" },
+        "auth_provider": { "type": "string" },
+        "created_at": { "type": "string" }
+      },
+      "required": ["_id", "name", "email", "role", "home_ward", "notification_preferences", "auth_provider", "created_at"]
+    },
+    "CitizenReport": {
+      "title": "CitizenReport",
+      "description": "A citizen complaint/report on urban infrastructure defects or hazard events in Visakhapatnam.",
+      "type": "object",
+      "properties": {
+        "_id": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "location": { "type": "object" },
+        "image_url": { "type": "string" },
+        "severity": { "type": "string", "enum": ["low", "moderate", "high", "critical"] },
+        "ai_summary": { "type": "string" },
+        "duplicate_of": { "type": "string" },
+        "status": { "type": "string", "enum": ["submitted", "acknowledged", "in_progress", "resolved", "rejected"] },
+        "assigned_department": { "type": "string" },
+        "reporter_id": { "type": "string" },
+        "reporter_name": { "type": "string" },
+        "timestamps": { "type": "object" }
+      },
+      "required": ["_id", "title", "category", "description", "location", "severity", "ai_summary", "status", "assigned_department", "reporter_id", "timestamps"]
+    },
+    "RiskScore": {
+      "title": "RiskScore",
+      "description": "AI predicted risk severity and scoring metrics by ward.",
+      "type": "object",
+      "properties": {
+        "_id": { "type": "string" },
+        "zone": { "type": "string" },
+        "risk_level": { "type": "string" },
+        "risk_score": { "type": "number" },
+        "prediction_summary": { "type": "string" },
+        "contributing_factors": { "type": "array" },
+        "generated_at": { "type": "string" }
+      },
+      "required": ["_id", "zone", "risk_level", "risk_score", "prediction_summary", "contributing_factors", "generated_at"]
+    },
+    "InfrastructureProject": {
+      "title": "InfrastructureProject",
+      "description": "Smart city developmental and structural infrastructure projects.",
+      "type": "object",
+      "properties": {
+        "_id": { "type": "string" },
+        "project_name": { "type": "string" },
+        "location": { "type": "object" },
+        "department": { "type": "string" },
+        "status": { "type": "string" },
+        "start_date": { "type": "string" },
+        "expected_completion": { "type": "string" },
+        "description": { "type": "string" },
+        "image_urls": { "type": "array" },
+        "progress": { "type": "number" }
+      },
+      "required": ["_id", "project_name", "location", "department", "status", "start_date", "expected_completion", "description", "progress"]
+    },
+    "WeatherAQIRecord": {
+      "title": "WeatherAQIRecord",
+      "description": "IoT sensory meteorological and air quality metrics telemetry.",
+      "type": "object",
+      "properties": {
+        "_id": { "type": "string" },
+        "ward": { "type": "string" },
+        "temperature": { "type": "number" },
+        "rainfall": { "type": "number" },
+        "humidity": { "type": "number" },
+        "wind_speed": { "type": "number" },
+        "aqi": { "type": "number" },
+        "pm2_5": { "type": "number" },
+        "pm10: ": { "type": "number" },
+        "co": { "type": "number" },
+        "no2": { "type": "number" },
+        "ozone": { "type": "number" },
+        "recorded_at": { "type": "string" }
+      },
+      "required": ["_id", "ward", "temperature", "rainfall", "humidity", "wind_speed", "aqi", "recorded_at"]
+    },
+    "AICityBriefing": {
+      "title": "AICityBriefing",
+      "description": "Generative daily decision-support command briefing for the smart city administration.",
+      "type": "object",
+      "properties": {
+        "_id": { "type": "string" },
+        "type": { "type": "string" },
+        "content": { "type": "string" },
+        "related_zone": { "type": "string" },
+        "generated_at": { "type": "string" },
+        "model_version": { "type": "string" }
+      },
+      "required": ["_id", "type", "content", "generated_at", "model_version"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Alerts and system notification dispatch history.",
+      "type": "object",
+      "properties": {
+        "_id": { "type": "string" },
+        "user_id": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string" },
+        "priority": { "type": "string" },
+        "status": { "type": "string" },
+        "related_entity": { "type": "object" },
+        "created_at": { "type": "string" }
+      },
+      "required": ["_id", "message", "category", "priority", "status", "created_at"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Citizen satisfaction and feedback regarding resolved civic issues.",
+      "type": "object",
+      "properties": {
+        "_id": { "type": "string" },
+        "user_id": { "type": "string" },
+        "userName": { "type": "string" },
+        "related_report_id": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "created_at": { "type": "string" }
+      },
+      "required": ["_id", "user_id", "userName", "rating", "comment", "created_at"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles database"
+    },
+    "/reports/{reportId}": {
+      "schema": "CitizenReport",
+      "description": "Citizen filed urban complaints"
+    },
+    "/riskScores/{riskId}": {
+      "schema": "RiskScore",
+      "description": "Dynamic ward risk evaluation"
+    },
+    "/projects/{projectId}": {
+      "schema": "InfrastructureProject",
+      "description": "City infrastructure projects"
+    },
+    "/weatherRecords/{weatherId}": {
+      "schema": "WeatherAQIRecord",
+      "description": "Sensory telemetry records by ward"
+    },
+    "/briefings/{briefingId}": {
+      "schema": "AICityBriefing",
+      "description": "AI executive daily briefing"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "Dispatched emergency and status alerts"
+    },
+    "/feedback/{feedbackId}": {
+      "schema": "Feedback",
+      "description": "Citizen feedback on resolved issues"
+    }
+  }
+}

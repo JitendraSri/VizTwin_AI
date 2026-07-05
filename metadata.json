@@ -1,0 +1,6 @@
+{
+  "name": "VizTwin AI",
+  "description": "An AI-powered Digital Twin command center for Visakhapatnam that visualizes environmental, water, traffic, weather, and citizen report data, featuring predictive risk scoring and administrative triage support powered by Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* VizTwin AI Design System Palette Overrides mapped to standard classes */
+  --color-slate-950: var(--viz-bg-sidebar); /* Sidebar, headers, layout outer shell */
+  --color-slate-900: var(--viz-bg-card);    /* Card/Table/Modal backgrounds */
+  --color-slate-850: var(--viz-bg-popup);   /* Popups, interactive inputs background */
+  --color-slate-800: var(--viz-border);     /* Main borders, dividers */
+  --color-slate-750: var(--viz-border);
+  --color-slate-700: var(--viz-border);
+  
+  --color-gray-50: var(--viz-bg-dash);      /* General dashboard background */
+  --color-gray-100: var(--viz-text-primary); /* Primary text / headings */
+  --color-gray-200: var(--viz-text-primary);
+  --color-gray-300: var(--viz-text-secondary); /* Secondary text / captions */
+  --color-gray-400: var(--viz-text-secondary);
+  --color-gray-500: var(--viz-text-caption);
+  --color-gray-600: var(--viz-text-placeholder);
+  
+  --color-slate-50: var(--viz-text-primary);
+  --color-slate-100: var(--viz-text-primary);
+  --color-slate-150: var(--viz-text-primary);
+  --color-slate-200: var(--viz-text-primary);
+  --color-slate-250: var(--viz-text-primary);
+  --color-slate-300: var(--viz-text-primary);
+  --color-slate-350: var(--viz-text-secondary);
+  --color-slate-400: var(--viz-text-secondary);
+  --color-slate-500: var(--viz-text-secondary);
+  --color-slate-600: var(--viz-text-caption);
+
+  /* Semantic palette variables */
+  --color-viz-bg-main: var(--viz-bg-main);
+  --color-viz-bg-dash: var(--viz-bg-dash);
+  --color-viz-bg-sidebar: var(--viz-bg-sidebar);
+  --color-viz-bg-card: var(--viz-bg-card);
+  --color-viz-bg-popup: var(--viz-bg-popup);
+  --color-viz-bg-table: var(--viz-bg-table);
+  --color-viz-bg-input: var(--viz-bg-input);
+  
+  --color-viz-border: var(--viz-border);
+  
+  --color-viz-text-primary: var(--viz-text-primary);
+  --color-viz-text-secondary: var(--viz-text-secondary);
+  --color-viz-text-caption: var(--viz-text-caption);
+  --color-viz-text-placeholder: var(--viz-text-placeholder);
+  --color-viz-text-disabled: var(--viz-text-disabled);
+
+  /* Status Colors */
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+  --color-info: #3B82F6;
+  --color-ai-insight: #8B5CF6;
+}
+
+:root {
+  /* ==================== ☀️ LIGHT THEME ==================== */
+  --viz-bg-main: #FFFFFF;
+  --viz-bg-dash: #F8F8FF;
+  --viz-bg-sidebar: #F8F8FF;
+  --viz-bg-card: #FFFFFF;
+  --viz-bg-popup: #FFFFFF;
+  --viz-bg-table: #FFFFFF;
+  --viz-bg-input: #FFFFFF;
+  
+  --viz-border: #D3D3D3;
+  
+  --viz-text-primary: #696969;
+  --viz-text-secondary: #A9A9A9;
+  --viz-text-caption: #A9A9A9;
+  --viz-text-placeholder: #A9A9A9;
+  --viz-text-disabled: #D3D3D3;
+  
+  --viz-icon-active: #696969;
+  --viz-icon-normal: #A9A9A9;
+  --viz-icon-disabled: #D3D3D3;
+}
+
+.dark {
+  /* ==================== 🌙 DARK THEME ==================== */
+  --viz-bg-main: #121212;
+  --viz-bg-dash: #1A1A1A;
+  --viz-bg-sidebar: #181818;
+  --viz-bg-card: #242424;
+  --viz-bg-popup: #2B2B2B;
+  --viz-bg-table: #242424;
+  --viz-bg-input: #2B2B2B;
+  
+  --viz-border: #3A3A3A;
+  
+  --viz-text-primary: #FFFFFF;
+  --viz-text-secondary: #D3D3D3;
+  --viz-text-caption: #A9A9A9;
+  --viz-text-placeholder: #A9A9A9;
+  --viz-text-disabled: #696969;
+  
+  --viz-icon-active: #FFFFFF;
+  --viz-icon-normal: #D3D3D3;
+  --viz-icon-disabled: #696969;
+}
+
+/* Custom styling for Leaflet Maps adapting dynamically */
+.leaflet-container {
+  font-family: "Inter", sans-serif !important;
+  background-color: var(--viz-bg-main) !important;
+  border-color: var(--viz-border) !important;
+}
+
+.dark-tiles .leaflet-tile-pane {
+  filter: invert(90%) hue-rotate(200deg) brightness(85%) contrast(110%);
+}
+
+.leaflet-popup-content-wrapper {
+  background-color: var(--viz-bg-popup) !important;
+  color: var(--viz-text-primary) !important;
+  border: 1px solid var(--viz-border) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15) !important;
+}
+
+.leaflet-popup-tip {
+  background-color: var(--viz-bg-popup) !important;
+  border: 1px solid var(--viz-border) !important;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid var(--viz-border) !important;
+  box-shadow: none !important;
+}
+
+.leaflet-control-zoom-in, .leaflet-control-zoom-out {
+  background-color: var(--viz-bg-popup) !important;
+  color: var(--viz-text-secondary) !important;
+  border-bottom: 1px solid var(--viz-border) !important;
+}
+
+.leaflet-control-zoom-in:hover, .leaflet-control-zoom-out:hover {
+  background-color: var(--viz-bg-dash) !important;
+  color: var(--viz-text-primary) !important;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--viz-bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--viz-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--viz-text-secondary);
+}
+
+/* Pulsing rings for emergency or high risk zones */
+@keyframes marker-pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+.pulse-red {
+  animation: marker-pulse 2s infinite;
+}
+
+/* Skeleton loader shimmer */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, var(--viz-bg-main) 25%, var(--viz-bg-dash) 50%, var(--viz-bg-main) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+

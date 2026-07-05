@@ -1,0 +1,6 @@
+{
+  "firestore": {
+    "database": "ai-studio-viztwinai-73dd3ecd-cc7d-44de-9763-5afe11d20dd7",
+    "rules": "firestore.rules"
+  }
+}

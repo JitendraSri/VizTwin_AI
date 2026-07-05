@@ -1,0 +1,189 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (default-allow for sandbox/preview environment)
+    match /{document=**} {
+      allow read, write: if true;
+    }
+
+    // --- Helper Primitives & Validators ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Role checks (by looking up the authenticated user doc)
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isStaffOrAdmin() {
+      return isSignedIn() && (getUserData().role == 'department_staff' || getUserData().role == 'admin');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && getUserData().role == 'admin';
+    }
+
+    // --- Entity Specific Validators ---
+    function isValidUser(data) {
+      return data._id is string && data._id.size() <= 128
+        && data.name is string && data.name.size() <= 100
+        && data.email is string && data.email.size() <= 150
+        && data.role is string && (data.role == 'citizen' || data.role == 'department_staff' || data.role == 'admin')
+        && data.home_ward is string && data.home_ward.size() <= 100
+        && data.auth_provider is string && data.auth_provider.size() <= 50;
+    }
+
+    function isValidCitizenReport(data) {
+      return data._id is string && data._id.size() <= 128
+        && data.title is string && data.title.size() <= 200
+        && data.category is string && data.category.size() <= 100
+        && data.description is string && data.description.size() <= 2000
+        && data.severity is string && (data.severity == 'low' || data.severity == 'moderate' || data.severity == 'high' || data.severity == 'critical')
+        && data.status is string && (data.status == 'submitted' || data.status == 'acknowledged' || data.status == 'in_progress' || data.status == 'resolved' || data.status == 'rejected')
+        && data.assigned_department is string && data.assigned_department.size() <= 150
+        && data.reporter_id is string && data.reporter_id.size() <= 128;
+    }
+
+    function isValidRiskScore(data) {
+      return data._id is string && data._id.size() <= 128
+        && data.zone is string && data.zone.size() <= 100
+        && data.risk_level is string && (data.risk_level == 'low' || data.risk_level == 'moderate' || data.risk_level == 'high' || data.risk_level == 'critical')
+        && data.risk_score is number && data.risk_score >= 0 && data.risk_score <= 100;
+    }
+
+    function isValidProject(data) {
+      return data._id is string && data._id.size() <= 128
+        && data.project_name is string && data.project_name.size() <= 200
+        && data.department is string && data.department.size() <= 150
+        && data.status is string && data.status.size() <= 100
+        && data.description is string && data.description.size() <= 2000
+        && data.progress is number && data.progress >= 0 && data.progress <= 100;
+    }
+
+    function isValidWeather(data) {
+      return data._id is string && data._id.size() <= 128
+        && data.ward is string && data.ward.size() <= 100
+        && data.temperature is number
+        && data.rainfall is number
+        && data.humidity is number
+        && data.wind_speed is number
+        && data.aqi is number;
+    }
+
+    function isValidBriefing(data) {
+      return data._id is string && data._id.size() <= 128
+        && data.type is string && data.type.size() <= 100
+        && data.content is string && data.content.size() <= 10000;
+    }
+
+    function isValidNotification(data) {
+      return data._id is string && data._id.size() <= 128
+        && data.message is string && data.message.size() <= 500
+        && data.category is string && data.category.size() <= 100
+        && data.priority is string && (data.priority == 'info' || data.priority == 'warning' || data.priority == 'critical')
+        && data.status is string && (data.status == 'unread' || data.status == 'read');
+    }
+
+    function isValidFeedback(data) {
+      return data._id is string && data._id.size() <= 128
+        && data.user_id is string && data.user_id.size() <= 128
+        && data.userName is string && data.userName.size() <= 100
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() <= 1000;
+    }
+
+    // --- Path Rules Match Blocks ---
+
+    // USERS COLLECTION
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(userId) && userId == request.auth.uid && isValidUser(incoming());
+      allow update: if isSignedIn() && isValidId(userId) && userId == request.auth.uid && isValidUser(incoming())
+                       && incoming().role == existing().role; // Forbid modifying roles
+      allow delete: if isAdmin();
+    }
+
+    // REPORTS COLLECTION
+    match /reports/{reportId} {
+      allow read: if isSignedIn();
+      allow create: if isEmailVerified() && isValidId(reportId) && incoming().reporter_id == request.auth.uid && isValidCitizenReport(incoming());
+      allow update: if isEmailVerified() && isValidId(reportId) && (
+        // Action: Citizen edits their own report before status is processed
+        (existing().reporter_id == request.auth.uid && existing().status == 'submitted' && isValidCitizenReport(incoming())) ||
+        // Action: Staff/Admin updates state
+        (isStaffOrAdmin() && isValidCitizenReport(incoming()) && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assigned_department', 'severity', 'ai_summary']))
+      );
+      allow delete: if isEmailVerified() && isValidId(reportId) && existing().reporter_id == request.auth.uid && existing().status == 'submitted';
+    }
+
+    // RISK SCORES COLLECTION
+    match /riskScores/{riskId} {
+      allow read: if isSignedIn();
+      allow write: if isStaffOrAdmin() && isValidId(riskId) && (request.method == 'delete' || isValidRiskScore(incoming()));
+    }
+
+    // PROJECTS COLLECTION
+    match /projects/{projectId} {
+      allow read: if isSignedIn();
+      allow write: if isStaffOrAdmin() && isValidId(projectId) && (request.method == 'delete' || isValidProject(incoming()));
+    }
+
+    // WEATHER RECORDS COLLECTION
+    match /weatherRecords/{weatherId} {
+      allow read: if isSignedIn();
+      allow write: if isStaffOrAdmin() && isValidId(weatherId) && (request.method == 'delete' || isValidWeather(incoming()));
+    }
+
+    // BRIEFINGS COLLECTION
+    match /briefings/{briefingId} {
+      allow read: if isSignedIn();
+      allow write: if isStaffOrAdmin() && isValidId(briefingId) && (request.method == 'delete' || isValidBriefing(incoming()));
+    }
+
+    // NOTIFICATIONS COLLECTION
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn();
+      allow write: if isStaffOrAdmin() && isValidId(notificationId) && (request.method == 'delete' || isValidNotification(incoming()));
+    }
+
+    // FEEDBACK COLLECTION
+    match /feedback/{feedbackId} {
+      allow read: if isSignedIn();
+      allow create: if isEmailVerified() && isValidId(feedbackId) && incoming().user_id == request.auth.uid && isValidFeedback(incoming());
+      allow update, delete: if isAdmin();
+    }
+
+    // INSPECTIONS COLLECTION
+    match /inspections/{id} {
+      allow read, write: if isSignedIn();
+    }
+
+    // SOS CALLS COLLECTION
+    match /sosCalls/{id} {
+      allow read, write: if isSignedIn();
+    }
+
+    // TEST CONNECTION COLLECTION
+    match /test/{id} {
+      allow read: if true;
+    }
+  }
+}
